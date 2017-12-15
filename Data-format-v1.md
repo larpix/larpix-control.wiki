@@ -40,4 +40,4 @@ Assuming no compression, here's one possible scenario:
 - ``/configs``: 30 datasets, each with configurations for 256 chips: 49kB = 0.049MB
 - ``/runlists``: 30 rows, one for each dataset: 6kB = 0.006MB
 
-The total of 24.055MB (plus ~2kB for attributes) is dominated by the packet data, as it should be. And it is compressed enough that it could be emailed as an attachment. Note that the max rate of packets is 10kHz per board (taking into account dropped packets) so this file could be though of as reading at the maximum rate for 10 seconds for 30 full boards, aka 7680 chips or 245k pixel channels.
+The total of 24.055MB (plus ~2kB for attributes) is dominated by the packet data, as it should be. And it is compressed enough that it could be emailed as an attachment. Note that the max rate of packets is 10kHz per board (taking into account dropped packets) so this file could be though of as reading at the maximum rate for 10 seconds for 30 full daisy chains, aka 7680 chips or 245k pixel channels, aka 1/4 of the near detector's 1,000,000 pixels.
