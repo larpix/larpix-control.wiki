@@ -15,15 +15,21 @@ Each file has a ``/DAQ`` group and an ``/analysis`` group. The contents of ``/DA
     - /DAQ/packets
       - /DAQ/packets/chain_x (packet data)
       - /DAQ/log/chain_x (communications log data)
+        - /DAQ/log/chain_x/type
+        - /DAQ/log/chain_x/timestamp
+        - /DAQ/log/chain_x/message
+        - /DAQ/log/chain_x/reference
       - /DAQ/config/chain_x
         - /DAQ/config/chain_x/chip_y (configuration registers)
   - /analysis
 ```
-Comment: not sure if chain (aka daisy chain) is the right way to split up this data
+Comments
+ - not sure if chain (aka daisy chain) is the right way to organize this data
+ - not sure if log data should be in separate datasets or a single dataset of compound type
 
 ## Dataset and group specifications
 
-## / (root group)
+### / (root group)
 
 Attributes:
 ```
@@ -32,17 +38,69 @@ Attributes:
 "message": "A message describing the data in here"
 ```
 
-## /DAQ
+### /DAQ
 
 Attributes:
 ```
 "larpix-control version": "x.y.z"
 ```
 
-## /packets/chain_x (packet data)
+### /DAQ/packets/chain_x (packet data)
 
 Dataset type: 8-byte unsigned integer
-Shape: (x,) [1-dimensional, extendable length, ``maxshape=(None,)``]
+
+Shape: ``(x,)`` [1-dimensional, extendable length, ``maxshape=(None,)``]
+
+Contents: each entry contains the bytes from one LArPix UART packet. The ten least-significant bits will all be 0 as padding. The first byte received (i.e. the one that contains the packet type bits) will be the MSB. So as an example, the bitstream for reading chip 0, register 0 is ``000000 00000000 00000000 00000000 00000000 00000000 00000011`` with bit index 0 on the right. Add ``00000000 00`` to the left as padding to 8 bytes. The corresponding bytes are ``00 00 00 00 00 00 00 03``. So this packet would be stored as the 8-bit unsigned integer ``3``. In code this looks like
+
+```python
+from bitstring import BitArray
+packet = BitArray('0b000000' + '00000000' * 5 + '00000011')
+len(packet)  # 54 bits 
+packet = BitArray('0b0000000000') + packet  # pad on the left 10 bits
+final_bytes = packet.bytes  # bytes('\x00' * 7 + '\x03')
+final_value = packet.uint
+```
+### /DAQ/log/chain_x/type
+
+Dataset type: length-2 string
+
+Shape: ``(x,)`` [1-dimensional, extendable length, ``maxlength=(None,)``]
+
+Contents: The type of log entry to store. One of:
+
+ - ``R``: reading packets from LArPix
+ - ``W``: sending (writing) packets to LArPix
+ - ``M``: no data, just a message and timestamp
+
+### /DAQ/log/chain_x/timestamp
+
+Dataset type: 8-byte unsigned integer
+
+Shape: ``(x,)`` [1-dimensional, extendable length, ``maxlength=(None,)``]
+
+Contents: The timestamp (in UNIX time) for the log message. By convention, the timestamps for ``R`` and ``W`` messages are the time the transmission _begins_.
+
+### /DAQ/log/chain_x/message
+
+Dataset type: length-280 string
+
+Shape: ``(x,)`` [1-dimensional, extendable length, ``maxlength=(None,)``]
+
+Contents: The log message.
+
+### /DAQ/log/chain_x/reference
+
+Dataset type: region reference to ``/DAQ/packets/chain_x``
+
+Shape: ``(x,)`` [1-dimensional, extendable length, ``maxlength=(None,)``]
+
+Contents: A reference to the packets associated with the log message. For ``R`` and ``W`` log entries, this would be the packets that were read or written, respectively. For ``M`` log entries, there is no standard meaning. Specify your particular usage in the ``"M reference"`` attribute.
+
+Attributes:
+```
+"M reference": "How to interpret the reference stored for an "M" log message"
+```
 
 - ``/`` (the root group)
   - attributes: ``{'format version': '1', 'larpix-control version': 'x.y.z', 'save-timestamp': '<the ISO-8601 timestamp>'}``
