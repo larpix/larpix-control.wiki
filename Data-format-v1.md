@@ -1,20 +1,48 @@
-We've gone back and forth on ideas for packet storage. Here's my proposed specification. It uses HDF5, which is a somewhat-restrictive choice, but it's more flexible and portable than ROOT (and less crash-y), yet easier to work with than a custom binary format. It also has room for metadata so files can be self-descriptive.
+We've gone back and forth on ideas for packet storage. Here's my proposed specification based on conversations with Dan. It uses HDF5, which is a somewhat-restrictive choice, but it's more flexible and portable than ROOT (and less crash-y), yet easier to work with than a custom binary format. It also has room for metadata so files can be self-descriptive.
 
-There's a decision to be made about which HDF5 variant we use: PyTables or h5py, or even pandas (which technically isn't HDF5 but can export to that format).
+## File layout
 
-### File layout
+One file per run. The exact meaning of what constitutes a "run" is not part of the specification.
 
-One file can store data from arbitrarily many data-taking sessions, so it makes sense to save the data in some sort of logical fashion, e.g. one file per day or per task/investigation.
+In HDF5, the basic units are the "group" (aka directory) and "dataset" (aka data table/array). Both groups and datasets can also have attributes (aka dict, mapping strings to strings, ints, or other simple types).
 
-In HDF5, the basic units are the "group" (aka directory) and "dataset" (aka data table/array). Both groups and datasets can also have attributes (aka dict, usually mapping strings to strings).
+Each file has a ``/DAQ`` group and an ``/analysis`` group. The contents of ``/DAQ`` are laid out in this specification. The contents of ``/analysis`` are analysis-specific.
 
-There are two groups in each file: ``/packets`` and ``/configs``. The former stores packet data received from the chip and the latter stores the configurations corresponding to the received data.
+### Summary of layout
+```
+- / (root group)
+  - /DAQ
+    - /DAQ/packets
+      - /DAQ/packets/chain_x (packet data)
+      - /DAQ/log/chain_x (communications log data)
+      - /DAQ/config/chain_x
+        - /DAQ/config/chain_x/chip_y (configuration registers)
+  - /analysis
+```
+Comment: not sure if chain (aka daisy chain) is the right way to split up this data
 
-### Dataset specification
+## Dataset and group specifications
 
-All timestamps are ISO 8601 timestamps, e.g. ``'2017-12-14T23:29:52.454190'`` and can be obtained from Python using e.g. ``datetime.datetime.now().isoformat()``.
+## / (root group)
 
-Here's a more complete specification:
+Attributes:
+```
+"format version": 1
+"creation timestamp": 15.......000 [the UNIX timestamp as an 8-byte unsigned integer]
+"message": "A message describing the data in here"
+```
+
+## /DAQ
+
+Attributes:
+```
+"larpix-control version": "x.y.z"
+```
+
+## /packets/chain_x (packet data)
+
+Dataset type: 8-byte unsigned integer
+Shape: (x,) [1-dimensional, extendable length, ``maxshape=(None,)``]
 
 - ``/`` (the root group)
   - attributes: ``{'format version': '1', 'larpix-control version': 'x.y.z', 'save-timestamp': '<the ISO-8601 timestamp>'}``
