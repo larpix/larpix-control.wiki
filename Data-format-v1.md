@@ -69,9 +69,11 @@ Shape: ``(x,)`` [1-dimensional, extendable length, ``maxlength=(None,)``]
 
 Contents: The type of log entry to store. One of:
 
+ - ``M``: no data, just a message and timestamp
  - ``R``: reading packets from LArPix
  - ``W``: sending (writing) packets to LArPix
- - ``M``: no data, just a message and timestamp
+ - ``C``: recording the configuration of a particular chip
+
 
 ### /DAQ/log/chain_x/timestamp
 
@@ -91,16 +93,24 @@ Contents: The log message.
 
 ### /DAQ/log/chain_x/reference
 
-Dataset type: region reference to ``/DAQ/packets/chain_x``
+Dataset type: region reference to ``/DAQ/packets/chain_x`` or ``/DAQ/config/chain_x/chip_y``
 
 Shape: ``(x,)`` [1-dimensional, extendable length, ``maxlength=(None,)``]
 
-Contents: A reference to the packets associated with the log message. For ``R`` and ``W`` log entries, this would be the packets that were read or written, respectively. For ``M`` log entries, there is no standard meaning. Specify your particular usage in the ``"M reference"`` attribute.
+Contents: A reference to the data associated with the log message. For ``R`` and ``W`` log entries, this would be the packets that were read or written, respectively. For ``M`` log entries, there is no standard meaning. Specify your particular usage in the ``"M reference"`` attribute. For ``C`` log entries, this would be the configuration register values.
 
 Attributes:
 ```
 "M reference": "How to interpret the reference stored for an "M" log message"
 ```
+
+### /DAQ/config/chain_x/chip_y
+
+Dataset type: 1-byte unsigned integer
+
+Shape: ``(x, 63)`` [2-dimensional, extendable length, ``maxshape=(None, 63)``]
+
+Contents: Each "row" entry contains the contents of the particular chip's configuration registers. So ``dataset[5, 10]`` contains the contents of register 10 in the configuration stored at index 5. Storage of incomplete configurations (i.e. not all of the registers) is discouraged.
 
 - ``/`` (the root group)
   - attributes: ``{'format version': '1', 'larpix-control version': 'x.y.z', 'save-timestamp': '<the ISO-8601 timestamp>'}``
