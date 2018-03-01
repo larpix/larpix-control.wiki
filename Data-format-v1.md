@@ -41,6 +41,8 @@ Each file has a ``/DAQ`` group and an ``/analysis`` group. The contents of ``/DA
 Attributes:
 ```
 "format version": 1
+"run": <run number>
+"subrun": <subrun number, default = 0>
 "creation timestamp": 15.......000 [the UNIX timestamp as an 8-byte unsigned integer]
 "message": "A message describing the data in here"
 ```
