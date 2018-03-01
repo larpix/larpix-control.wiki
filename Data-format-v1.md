@@ -1,4 +1,14 @@
+## Preamble
+
 We've gone back and forth on ideas for packet storage. Here's my proposed specification based on conversations with Dan. It uses HDF5, which is a somewhat-restrictive choice, but it's more flexible and portable than ROOT (and less crash-y), yet easier to work with than a custom binary format. It also has room for metadata so files can be self-descriptive.
+
+Comments
+ - not sure if chain (aka daisy chain) is the right way to organize this data
+ - not sure if log data should be in separate datasets or a single dataset of compound type
+ - not sure if ``C``-type log messages belong in the log dataset or in a separate dataset in the config group
+ - not sure if the 63-byte configuration should be part of the specification (as opposed to a larger shape that wouldn't need to be modified if LArPix is upgraded with more configuration registers)
+
+***
 
 ## File layout
 
@@ -23,9 +33,6 @@ Each file has a ``/DAQ`` group and an ``/analysis`` group. The contents of ``/DA
         - /DAQ/config/chain_x/chip_y (configuration registers)
   - /analysis
 ```
-Comments
- - not sure if chain (aka daisy chain) is the right way to organize this data
- - not sure if log data should be in separate datasets or a single dataset of compound type
 
 ## Dataset and group specifications
 
