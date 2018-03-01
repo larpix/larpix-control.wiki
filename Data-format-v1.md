@@ -118,3 +118,8 @@ Dataset type: 1-byte unsigned integer
 Shape: ``(x, 63)`` [2-dimensional, extendable length, ``maxshape=(None, 63)``]
 
 Contents: Each "row" entry contains the contents of the particular chip's configuration registers. So ``dataset[5, 10]`` contains the contents of register 10 in the configuration stored at index 5. Storage of incomplete configurations (i.e. not all of the registers) is discouraged.
+
+Attributes:
+```
+"larpix version": <the LArPix version number of this chip>
+```
