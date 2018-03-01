@@ -58,7 +58,7 @@ Dataset type: 8-byte unsigned integer
 
 Shape: ``(x,)`` [1-dimensional, extendable length, ``maxshape=(None,)``]
 
-Contents: each entry contains the bytes from one LArPix UART packet. The ten least-significant bits will all be 0 as padding. The first byte received (i.e. the one that contains the packet type bits) will be the MSB. So as an example, the bitstream for reading chip 0, register 0 is ``000000 00000000 00000000 00000000 00000000 00000000 00000011`` with bit index 0 on the right. Add ``00000000 00`` to the left as padding to 8 bytes. The corresponding bytes are ``00 00 00 00 00 00 00 03``. So this packet would be stored as the 8-bit unsigned integer ``3``. In code this looks like
+Contents: each entry contains the bytes from one LArPix UART packet. The ten most-significant bits will all be 0 as padding. The first byte received (i.e. the one that contains the packet type bits) will be the LSB. So as an example, the bitstream for reading chip 0, register 0 is ``000000 00000000 00000000 00000000 00000000 00000000 00000011`` with bit index 0 on the right. Add ``00000000 00`` to the left as padding to 8 bytes. The corresponding bytes are ``00 00 00 00 00 00 00 03``. So this packet would be stored as the 8-bit unsigned integer ``3``. In code this looks like
 
 ```python
 from bitstring import BitArray
