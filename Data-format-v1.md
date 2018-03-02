@@ -7,6 +7,7 @@ Comments
  - not sure if log data should be in separate datasets or a single dataset of compound type
  - not sure if ``C``-type log messages belong in the log dataset or in a separate dataset in the config group
  - not sure if the 63-byte configuration should be part of the specification (as opposed to a larger shape that wouldn't need to be modified if LArPix is upgraded with more configuration registers)
+ - should there be an association from the packet dataset to the log? Right now there is no way to figure out which log message(s) go with a particular packet in ``/DAQ/packets/chain_x``
 
 ***
 
